@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<IAssistantRepository, InMemoryAssistantRepository>();
 builder.Services.AddScoped<CreateAssistantHandler>();
+builder.Services.AddScoped<GetAssistantHandler>();
 
 var app = builder.Build();
 
@@ -28,9 +29,18 @@ app.MapPost("/assistants", async (CreateAssistantRequest req, CreateAssistantHan
     }
     catch (ArgumentException ex)
     {
-       return Results.BadRequest(ex.Message);
+        return Results.BadRequest(ex.Message);
     }
-    
+});
+app.MapGet("/assistants/{id:guid}", async (Guid id, GetAssistantHandler handler, CancellationToken ct) =>
+{
+    var assistant = await handler.HandleAsync(id, ct);
+    return assistant is null
+        ? Results.NotFound()
+        : Results.Ok(new AssistantResponse(assistant.Id, assistant.Name, assistant.Model, assistant.CreatedAt));
 });
 app.Run();
+
 record CreateAssistantRequest(string Name, string Model);
+
+record AssistantResponse(Guid Id, string Name, string Model, DateTime CreatedAt);
