@@ -53,7 +53,7 @@ dotnet run --project src/MiniStudio.Api
 - [x] Solution .NET en Clean Architecture
 - [x] Entité `Assistant` (factory, validation) et ses tests
 - [x] Cas d'usage `CreateAssistant` et repository
-- [ ] Endpoints REST et persistance (EF Core)
+- [x] Endpoints REST et persistance (EF Core)
 - [ ] Service Python : agent LangGraph, RAG, évaluations
 - [ ] Front React + TanStack
 - [ ] Docker Compose
