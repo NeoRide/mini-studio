@@ -12,6 +12,9 @@ public class MiniStudioDbContext(DbContextOptions<MiniStudioDbContext> options) 
         modelBuilder.Entity<Assistant>(e =>
         {
             e.HasKey(a => a.Id);
+            // SQLite n'a pas de type date : relue, la date perd son Kind. On la remarque UTC.
+            e.Property(a => a.CreatedAt)
+                .HasConversion(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
         });
     }
 }
