@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using MiniStudio.Application;
 using MiniStudio.Infrastructure;
 
@@ -6,7 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddSingleton<IAssistantRepository, InMemoryAssistantRepository>();
+builder.Services.AddDbContext<MiniStudioDbContext>(o => o.UseSqlite(builder.Configuration.GetConnectionString("MiniStudio")));
+builder.Services.AddScoped<IAssistantRepository, EfAssistantRepository>();
 builder.Services.AddScoped<CreateAssistantHandler>();
 builder.Services.AddScoped<GetAssistantHandler>();
 
