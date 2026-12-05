@@ -1,0 +1,19 @@
+[project]
+name = "ministudio-agents"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "NeoRide", email = "139470920+NeoRide@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.165.2",
+    "langchain-core>=1.9.1",
+    "langgraph>=1.2.25",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
