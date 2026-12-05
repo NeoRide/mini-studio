@@ -1,13 +1,15 @@
-from itertools import cycle
-
+import os
 from fastapi import Depends, FastAPI
-from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, Field
 from graph import build_graph
+from langchain_ollama import ChatOllama
 
 app = FastAPI(title="MiniStudio Agents")
-_graph = build_graph(GenericFakeChatModel(messages=cycle(["Je suis un faux LLM"])))
+
+OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3.5")
+
+_graph = build_graph(ChatOllama(model=OLLAMA_MODEL, reasoning=False))
 
 def get_graph():
     return _graph
@@ -27,7 +29,7 @@ def health() -> dict[str, str]:
 
 
 @app.post("/chat")
-def chat(req: ChatRequest, graph=Depends(get_graph)) -> ChatResponse:
-    result = graph.invoke({"messages": [HumanMessage(req.message)]})
+async def chat(req: ChatRequest, graph=Depends(get_graph)) -> ChatResponse:
+    result = await graph.ainvoke({"messages": [HumanMessage(req.message)]})
     response = result["messages"][-1]
     return ChatResponse(reply=response.content)

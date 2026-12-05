@@ -3,9 +3,8 @@ from langgraph.graph import END, START, MessagesState, StateGraph
 
 
 def build_graph(llm: BaseChatModel):
-    # Closure : la fonction assistant « capture » llm, comme une lambda Kotlin
-    def assistant(state: MessagesState) -> dict:
-        response = llm.invoke(state["messages"])
+    async def assistant(state: MessagesState) -> dict:
+        response = await llm.ainvoke(state["messages"])
         return {"messages": [response]}
 
     builder = StateGraph(MessagesState)
