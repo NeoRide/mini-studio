@@ -14,6 +14,10 @@ builder.Services.AddScoped<IAssistantRepository, EfAssistantRepository>();
 builder.Services.AddScoped<CreateAssistantHandler>();
 builder.Services.AddScoped<GetAssistantHandler>();
 builder.Services.AddScoped<ListAssistantsHandler>();
+builder.Services.AddScoped<ChatWithAssistantHandler>();
+builder.Services.AddHttpClient<IAgentClient, AgentHttpClient>(client =>
+    client.BaseAddress = new Uri(builder.Configuration["Agents:BaseUrl"] ??
+                                 throw new InvalidOperationException("Config Agents:BaseUrl manquante")));
 
 var app = builder.Build();
 
@@ -48,11 +52,20 @@ app.MapGet("/assistants/{id:guid}", async (Guid id, GetAssistantHandler handler,
 app.MapGet("/assistants", async (ListAssistantsHandler handler, CancellationToken ct) =>
 {
     var assistants = await handler.HandleAsync(ct);
-    return Results.Ok(assistants.Select(assistant => new AssistantResponse(assistant.Id, assistant.Name, assistant.Model, assistant.CreatedAt)));
+    return Results.Ok(assistants.Select(assistant =>
+        new AssistantResponse(assistant.Id, assistant.Name, assistant.Model, assistant.CreatedAt)));
 });
 
+app.MapPost("/assistants/{id:guid}/chat",
+    async (Guid id, ChatRequest req, ChatWithAssistantHandler handler, CancellationToken ct) =>
+    {
+        var reply = await handler.HandleAsync(id, req.Message, ct);
+        return reply is null ? Results.NotFound() : Results.Ok(new { reply });
+    });
 app.Run();
 
 record CreateAssistantRequest(string Name, string Model);
+
+record ChatRequest(string Message);
 
 record AssistantResponse(Guid Id, string Name, string Model, DateTime CreatedAt);
