@@ -18,4 +18,10 @@ public class InMemoryAssistantRepository : IAssistantRepository
     {
         return Task.FromResult(_assistants.GetValueOrDefault(id));
     }
+
+    public Task<IReadOnlyList<Assistant>> ListAsync(CancellationToken ct)
+    {
+        return Task.FromResult<IReadOnlyList<Assistant>>(
+            _assistants.Values.OrderByDescending(a => a.CreatedAt).ToList());
+    }
 }

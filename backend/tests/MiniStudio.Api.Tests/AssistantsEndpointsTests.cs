@@ -53,6 +53,23 @@ public class AssistantsEndpointsTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, get.StatusCode);
     }
 
+    [Fact]
+    public async Task Get_liste_renvoie_les_assistants_du_plus_recent_au_plus_ancien()
+    {
+        var client = _factory.CreateClient();
+        await client.PostAsJsonAsync("/assistants", new { name = "Premier", model = "gpt-4o" });
+        // Écart volontaire : deux créations dans la même milliseconde auraient le même CreatedAt,
+        // et l'ordre ne serait plus garanti.
+        await Task.Delay(10);
+        await client.PostAsJsonAsync("/assistants", new { name = "Second", model = "mistral-small" });
+
+        var get = await client.GetAsync("/assistants");
+
+        Assert.Equal(HttpStatusCode.OK, get.StatusCode);
+        var assistants = await get.Content.ReadFromJsonAsync<List<AssistantDto>>();
+        Assert.Equal(new[] { "Second", "Premier" }, assistants!.Select(a => a.Name));
+    }
+
     public void Dispose()
     {
         _factory.Dispose();

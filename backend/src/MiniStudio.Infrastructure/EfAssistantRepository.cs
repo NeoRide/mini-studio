@@ -16,4 +16,9 @@ public class EfAssistantRepository(MiniStudioDbContext db) : IAssistantRepositor
     {
         return await db.Assistants.FindAsync([id], ct);
     }
+
+    public async Task<IReadOnlyList<Assistant>> ListAsync(CancellationToken ct)
+    {
+        return await db.Assistants.OrderByDescending(a => a.CreatedAt).ToListAsync(ct);
+    }
 }
