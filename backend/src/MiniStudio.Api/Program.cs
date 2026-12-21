@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using MiniStudio.Application;
 using MiniStudio.Infrastructure;
@@ -7,10 +8,12 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddDbContext<MiniStudioDbContext>(o => o.UseSqlite(builder.Configuration.GetConnectionString("MiniStudio")));
+builder.Services.AddDbContext<MiniStudioDbContext>(o =>
+    o.UseSqlite(builder.Configuration.GetConnectionString("MiniStudio")));
 builder.Services.AddScoped<IAssistantRepository, EfAssistantRepository>();
 builder.Services.AddScoped<CreateAssistantHandler>();
 builder.Services.AddScoped<GetAssistantHandler>();
+builder.Services.AddScoped<ListAssistantsHandler>();
 
 var app = builder.Build();
 
@@ -41,6 +44,13 @@ app.MapGet("/assistants/{id:guid}", async (Guid id, GetAssistantHandler handler,
         ? Results.NotFound()
         : Results.Ok(new AssistantResponse(assistant.Id, assistant.Name, assistant.Model, assistant.CreatedAt));
 });
+
+app.MapGet("/assistants", async (ListAssistantsHandler handler, CancellationToken ct) =>
+{
+    var assistants = await handler.HandleAsync(ct);
+    return Results.Ok(assistants.Select(assistant => new AssistantResponse(assistant.Id, assistant.Name, assistant.Model, assistant.CreatedAt)));
+});
+
 app.Run();
 
 record CreateAssistantRequest(string Name, string Model);

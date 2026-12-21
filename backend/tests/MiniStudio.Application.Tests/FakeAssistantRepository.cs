@@ -16,4 +16,9 @@ public class FakeAssistantRepository : IAssistantRepository
     {
         return Task.FromResult(Saved.FirstOrDefault(a => a.Id == id));
     }
+
+    public Task<IReadOnlyList<Assistant>> ListAsync(CancellationToken ct)
+    {
+        return Task.FromResult<IReadOnlyList<Assistant>>(Saved);
+    }
 }
