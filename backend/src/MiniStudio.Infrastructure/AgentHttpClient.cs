@@ -9,7 +9,7 @@ public class AgentHttpClient(HttpClient http) : IAgentClient
 {
     public async Task<string> ChatAsync(string model, string message, CancellationToken ct)
     {
-        var response = await http.PostAsJsonAsync("/chat", new { model, message }, ct);
+        using var response = await http.PostAsJsonAsync("/chat", new { model, message }, ct);
         response.EnsureSuccessStatusCode();
         var chatResponse = await response.Content.ReadFromJsonAsync<ChatReply>(ct);
         return chatResponse?.Reply ?? throw new InvalidOperationException("ChatReply is empty");
